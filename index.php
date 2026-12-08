@@ -1,22 +1,51 @@
 <?php
 session_start();
 
+
+$db_host = 'localhost';
+$db_nama = 'dfp40443';
+$db_user = 'root';
+$db_pass = '';
+
 $medan = ['nama', 'no_matrik', 'no_telefon', 'emel', 'alamat', 'masa', 'alasan'];
+$sumber = $_GET['sumber'] ?? 'session';
 $data = array_fill_keys($medan, '');
 $ralat = [];
 
-// Ada ralat dari proses.php: papar semula input tadi + mesej error
 if (isset($_SESSION['ralat'])) {
+   
     $ralat = $_SESSION['ralat'];
     $data = array_merge($data, $_SESSION['lama'] ?? []);
     unset($_SESSION['ralat'], $_SESSION['lama']);
-} elseif (isset($_SESSION['lama'])) {
-    $data = array_merge($data, $_SESSION['lama']);
-    unset($_SESSION['lama']);
+} elseif ($sumber === 'session') {
+    if (isset($_SESSION['permohonan'])) {
+        $data = array_merge($data, $_SESSION['permohonan']);
+    }
+} elseif ($sumber === 'cookies') {
+    if (isset($_COOKIE['permohonan'])) {
+        $c = json_decode($_COOKIE['permohonan'], true);
+        if (is_array($c)) {
+            $data = array_merge($data, $c);
+        }
+    }
+} elseif ($sumber === 'mysql') {
+    try {
+        $pdo = new PDO("mysql:host=$db_host;dbname=$db_nama;charset=utf8mb4", $db_user, $db_pass);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $stmt = $pdo->query("SELECT nama, no_matrik, no_telefon, emel, alamat, masa, alasan FROM permohonan WHERE id = 1");
+        $baris = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($baris) {
+            $baris['masa'] = substr($baris['masa'], 0, 5); 
+            $data = array_merge($data, $baris);
+        }
+    } catch (PDOException $e) {
+      
+    }
 }
 
 function e($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
-// Papar satu medan: label (bintang merah), input, dan mesej error di bawah input
+function aktif($a, $b) { return $a === $b ? 'btn-primary' : 'btn-outline-primary'; }
+
 function medan($id, $label, $jenis, $data, $ralat) {
     $kelas = 'form-control' . (isset($ralat[$id]) ? ' is-invalid' : '');
     echo '<div class="mb-3">';
@@ -44,9 +73,9 @@ function medan($id, $label, $jenis, $data, $ralat) {
 <div class="container py-4">
 
     <div class="d-flex justify-content-end gap-2 mb-3">
-        <a href="#" class="btn btn-outline-primary">Session</a>
-        <a href="#" class="btn btn-outline-primary">Cookies</a>
-        <a href="#" class="btn btn-outline-primary">MySQL</a>
+        <a href="index.php?sumber=session" class="btn <?= aktif($sumber, 'session') ?>">Session</a>
+        <a href="index.php?sumber=cookies" class="btn <?= aktif($sumber, 'cookies') ?>">Cookies</a>
+        <a href="index.php?sumber=mysql" class="btn <?= aktif($sumber, 'mysql') ?>">MySQL</a>
     </div>
 
     <h3 class="mb-4">Borang Permohonan Tambah Masa Rehat</h3>
