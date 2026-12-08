@@ -1,3 +1,37 @@
+<?php
+session_start();
+
+$medan = ['nama', 'no_matrik', 'no_telefon', 'emel', 'alamat', 'masa', 'alasan'];
+$data = array_fill_keys($medan, '');
+$ralat = [];
+
+// Ada ralat dari proses.php: papar semula input tadi + mesej error
+if (isset($_SESSION['ralat'])) {
+    $ralat = $_SESSION['ralat'];
+    $data = array_merge($data, $_SESSION['lama'] ?? []);
+    unset($_SESSION['ralat'], $_SESSION['lama']);
+} elseif (isset($_SESSION['lama'])) {
+    $data = array_merge($data, $_SESSION['lama']);
+    unset($_SESSION['lama']);
+}
+
+function e($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+// Papar satu medan: label (bintang merah), input, dan mesej error di bawah input
+function medan($id, $label, $jenis, $data, $ralat) {
+    $kelas = 'form-control' . (isset($ralat[$id]) ? ' is-invalid' : '');
+    echo '<div class="mb-3">';
+    echo '<label for="' . $id . '" class="form-label">' . e($label) . ' <span class="text-danger">*</span></label>';
+    if ($jenis === 'textarea') {
+        echo '<textarea class="' . $kelas . '" id="' . $id . '" name="' . $id . '" rows="3">' . e($data[$id]) . '</textarea>';
+    } else {
+        echo '<input type="' . $jenis . '" class="' . $kelas . '" id="' . $id . '" name="' . $id . '" value="' . e($data[$id]) . '">';
+    }
+    if (isset($ralat[$id])) {
+        echo '<div class="invalid-feedback">' . e($ralat[$id]) . '</div>';
+    }
+    echo '</div>';
+}
+?>
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -18,34 +52,15 @@
     <h3 class="mb-4">Borang Permohonan Tambah Masa Rehat</h3>
 
     <form action="proses.php" method="post" novalidate>
-        <div class="mb-3">
-            <label for="nama" class="form-label">Nama Penuh <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="nama" name="nama">
-        </div>
-        <div class="mb-3">
-            <label for="no_matrik" class="form-label">No. Matrik <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="no_matrik" name="no_matrik">
-        </div>
-        <div class="mb-3">
-            <label for="no_telefon" class="form-label">No. Telefon <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="no_telefon" name="no_telefon">
-        </div>
-        <div class="mb-3">
-            <label for="emel" class="form-label">E-mel <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="emel" name="emel">
-        </div>
-        <div class="mb-3">
-            <label for="alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="alamat" name="alamat" rows="3"></textarea>
-        </div>
-        <div class="mb-3">
-            <label for="masa" class="form-label">Masa (Jam) <span class="text-danger">*</span></label>
-            <input type="time" class="form-control" id="masa" name="masa">
-        </div>
-        <div class="mb-3">
-            <label for="alasan" class="form-label">Alasan Permohonan <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="alasan" name="alasan" rows="3"></textarea>
-        </div>
+        <?php
+        medan('nama', 'Nama Penuh', 'text', $data, $ralat);
+        medan('no_matrik', 'No. Matrik', 'text', $data, $ralat);
+        medan('no_telefon', 'No. Telefon', 'text', $data, $ralat);
+        medan('emel', 'E-mel', 'text', $data, $ralat);
+        medan('alamat', 'Alamat', 'textarea', $data, $ralat);
+        medan('masa', 'Masa (Jam)', 'time', $data, $ralat);
+        medan('alasan', 'Alasan Permohonan', 'textarea', $data, $ralat);
+        ?>
         <button type="submit" class="btn btn-success">Submit</button>
     </form>
 
