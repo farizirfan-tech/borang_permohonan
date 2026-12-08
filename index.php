@@ -34,6 +34,18 @@
             <label for="emel" class="form-label">E-mel <span class="text-danger">*</span></label>
             <input type="text" class="form-control" id="emel" name="emel">
         </div>
+        <div class="mb-3">
+            <label for="alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="alamat" name="alamat" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="masa" class="form-label">Masa (Jam) <span class="text-danger">*</span></label>
+            <input type="time" class="form-control" id="masa" name="masa">
+        </div>
+        <div class="mb-3">
+            <label for="alasan" class="form-label">Alasan Permohonan <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="alasan" name="alasan" rows="3"></textarea>
+        </div>
         <button type="submit" class="btn btn-success">Submit</button>
     </form>
 
