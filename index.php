@@ -7,7 +7,7 @@ $db_nama = 'dfp40443';
 $db_user = 'root';
 $db_pass = '';
 
-$medan = ['nama', 'no_kp', 'emel', 'tambahan_minit', 'alasan'];
+$medan = ['nama', 'no_kp', 'emel', 'no_telefon', 'alamat', 'tambahan_minit', 'alasan'];
 $sumber = $_GET['sumber'] ?? 'session';
 $data = array_fill_keys($medan, '');
 $ralat = [];
@@ -32,7 +32,7 @@ if (isset($_SESSION['ralat'])) {
     try {
         $pdo = new PDO("mysql:host=$db_host;dbname=$db_nama;charset=utf8mb4", $db_user, $db_pass);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $stmt = $pdo->query("SELECT nama, no_kp, emel, tambahan_minit, alasan FROM permohonan WHERE id = 1");
+        $stmt = $pdo->query("SELECT nama, no_kp, emel, no_telefon, alamat, tambahan_minit, alasan FROM permohonan WHERE id = 1");
         $baris = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($baris) {
             $data = array_merge($data, $baris);
@@ -61,8 +61,6 @@ function medan($id, $label, $jenis, $data, $ralat) {
     echo '</div>';
 }
 ?>
-
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -87,6 +85,8 @@ function medan($id, $label, $jenis, $data, $ralat) {
         medan('nama', 'Nama Penuh', 'text', $data, $ralat);
         medan('no_kp', 'No. Kad Pengenalan', 'text', $data, $ralat);
         medan('emel', 'E-mel', 'text', $data, $ralat);
+        medan('no_telefon', 'No. Telefon', 'text', $data, $ralat);
+        medan('alamat', 'Alamat', 'textarea', $data, $ralat);
         medan('tambahan_minit', 'Tambahan Masa Rehat (minit)', 'text', $data, $ralat);
         medan('alasan', 'Alasan Permohonan', 'textarea', $data, $ralat);
         ?>
