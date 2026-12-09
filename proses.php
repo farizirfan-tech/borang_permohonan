@@ -1,33 +1,33 @@
 <?php
-// DEBUG: buang 2 baris ini sebelum hantar projek
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 session_start();
 
-// ====== Konfigurasi MySQL ======
+
 $db_host = 'localhost';
 $db_user = 'root';
 $db_pass = '';
 $db_nama = 'dfp40443';
 
-// Cookies tamat selepas 2 minit (120 saat)
+
 $tempoh_cookie = 120;
 
-// Kalau buka fail ini terus (bukan dari borang), balik ke borang
+
 if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     header('Location: index.php');
     exit;
 }
 
-// Fungsi: kalau MySQL gagal, balik ke borang dengan mesej error
+
 function gagal($mesej) {
     $_SESSION['mesej_db'] = $mesej;
     header('Location: index.php?sumber=mysql');
     exit;
 }
 
-// ====== Ambil data dari borang ======
+
 $data = array(
     'nama'       => isset($_POST['nama']) ? trim($_POST['nama']) : '',
     'no_matrik'  => isset($_POST['no_matrik']) ? trim($_POST['no_matrik']) : '',
@@ -38,7 +38,6 @@ $data = array(
     'alasan'     => isset($_POST['alasan']) ? trim($_POST['alasan']) : ''
 );
 
-// ====== Validasi (PHP sahaja) ======
 $ralat = array();
 
 if ($data['nama'] == '') {
@@ -89,7 +88,7 @@ if ($data['alasan'] == '') {
     $ralat['alasan'] = 'Alasan terlalu panjang (maksimum 300 aksara).';
 }
 
-// Ada ralat? Balik ke borang, jangan simpan apa-apa
+
 if (count($ralat) > 0) {
     $_SESSION['ralat'] = $ralat;
     $_SESSION['lama'] = $data;
@@ -97,7 +96,7 @@ if (count($ralat) > 0) {
     exit;
 }
 
-// ====== 1) MYSQL (disimpan dulu supaya ketiga-tiganya sentiasa sama) ======
+
 $db = @mysqli_connect($db_host, $db_user, $db_pass);
 if (!$db) {
     gagal('Tak boleh sambung MySQL: ' . mysqli_connect_error());
@@ -123,7 +122,6 @@ if (!mysqli_query($db, $sql_jadual)) {
     gagal('Gagal cipta jadual: ' . mysqli_error($db));
 }
 
-// Escape data sebelum masuk dalam query
 $nama       = mysqli_real_escape_string($db, $data['nama']);
 $no_matrik  = mysqli_real_escape_string($db, $data['no_matrik']);
 $no_telefon = mysqli_real_escape_string($db, $data['no_telefon']);
@@ -132,14 +130,14 @@ $alamat     = mysqli_real_escape_string($db, $data['alamat']);
 $masa       = mysqli_real_escape_string($db, $data['masa']);
 $alasan     = mysqli_real_escape_string($db, $data['alasan']);
 
-// Dah ada data? (hanya 1 data: id = 1)
+
 $semak = mysqli_query($db, "SELECT id FROM permohonan WHERE id = 1");
 if (!$semak) {
     gagal('Gagal semak data: ' . mysqli_error($db));
 }
 
 if (mysqli_num_rows($semak) > 0) {
-    // Kali kedua dan seterusnya: UPDATE
+   
     $sql = "UPDATE permohonan SET
                 nama = '$nama',
                 no_matrik = '$no_matrik',
@@ -150,7 +148,7 @@ if (mysqli_num_rows($semak) > 0) {
                 alasan = '$alasan'
             WHERE id = 1";
 } else {
-    // Kali pertama: INSERT
+   
     $sql = "INSERT INTO permohonan (id, nama, no_matrik, no_telefon, emel, alamat, masa, alasan)
             VALUES (1, '$nama', '$no_matrik', '$no_telefon', '$emel', '$alamat', '$masa', '$alasan')";
 }
@@ -159,12 +157,12 @@ if (!mysqli_query($db, $sql)) {
     gagal('Gagal simpan data: ' . mysqli_error($db));
 }
 
-// ====== 2) SESSION ======
+
 $_SESSION['permohonan'] = $data;
 
-// ====== 3) COOKIES ======
+
 setcookie('permohonan', json_encode($data), time() + $tempoh_cookie, '/');
 
-// ====== Balik ke borang, papar data yang baru diisi ======
+
 header('Location: index.php?sumber=session');
 exit;

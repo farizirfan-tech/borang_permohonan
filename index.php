@@ -1,11 +1,13 @@
 <?php
-// DEBUG: buang 2 baris ini sebelum hantar projek
+
+
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 session_start();
 
-// ====== Konfigurasi MySQL ======
+
 $db_host = 'localhost';
 $db_user = 'root';
 $db_pass = '';
@@ -14,7 +16,7 @@ $db_nama = 'dfp40443';
 // Sumber data yang dipaparkan dalam borang: session / cookies / mysql
 $sumber = isset($_GET['sumber']) ? $_GET['sumber'] : 'session';
 
-// Nilai awal borang (kosong)
+
 $data = array(
     'nama' => '', 'no_matrik' => '', 'no_telefon' => '',
     'emel' => '', 'alamat' => '', 'masa' => '', 'alasan' => ''
@@ -29,7 +31,7 @@ if (isset($_SESSION['mesej_db'])) {
 }
 
 if (isset($_SESSION['ralat'])) {
-    // Ada ralat validasi: papar semula input tadi + mesej error
+    
     $ralat = $_SESSION['ralat'];
     $data = $_SESSION['lama'];
     unset($_SESSION['ralat']);
@@ -66,7 +68,7 @@ if (isset($_SESSION['ralat'])) {
                 $data['alasan']     = $baris['alasan'];
             }
         }
-        // kalau jadual belum wujud, borang dibiar kosong
+      
     }
 }
 
